@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مولد فاتورة + واتساب</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 1.4rem; margin-bottom: 5px; }
+        .header p { font-size: 0.85rem; opacity: 0.9; }
+
+        .content { padding: 20px; }
+
+        /* Input Section */
+        .input-section { margin-bottom: 20px; }
+        
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .price-input { position: relative; }
+        
+        .price-input input {
+            padding-right: 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .price-input::after {
+            content: 'DH';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        /* Phone Input Special */
+        .phone-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .phone-input select {
+            width: 80px;
+            padding: 15px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #fafafa;
+            font-size: 0.9rem;
+        }
+
+        .phone-input input {
+            flex: 1;
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .calc-row:last-child { border-bottom: none; }
+
+        .calc-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .calc-icon {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .calc-value {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        /* Total Section */
+        .total-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .total-label { font-size: 0.95rem; opacity: 0.9; margin-bottom: 10px; }
+        
+        .total-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Receipt Section */
+        .receipt-container {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px dashed #ddd;
+        }
+
+        #receipt {
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #333;
+        }
+
+        .receipt-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .receipt-shop {
+            font-size: 1rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .receipt-date {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .receipt-body {
+            font-size: 0.95rem;
+            line-height: 2;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .receipt-line.total {
+            border-top: 2px solid #333;
+            padding-top: 10px;
+            margin-top: 15px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-whatsapp:hover { background: #128C7E; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        /* Loading Overlay */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            color: white;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #fff;
+            border-top-color: #25D366;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Success Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            width: 70px;
+            height: 70px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 2rem;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            .app-container { box-shadow: none; }
+            .input-section, .calculator-card, .actions, 
+            .header, .total-section, .receipt-container > h3 {
+                display: none !important;
+            }
+            #receipt {
+                border: none;
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.2rem; }
+            .total-amount { font-size: 1.8rem; }
+            .content { padding: 15px; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>🧾 فاتورة + واتساب</h1>
+            <p>أنشئ الفاتورة وأرسلها مباشرة للزبون</p>
+        </div>
+
+        <div class="content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="input-group">
+                    <label>👤 اسم الزبون</label>
+                    <input type="text" id="customerName" placeholder="أدخل الاسم الكامل">
+                </div>
+
+                <div class="input-group">
+                    <label>📍 العنوان</label>
+                    <input type="text" id="customerAddress" placeholder="عنوان التوصيل">
+                </div>
+
+                <div class="input-group">
+                    <label>📱 رقم الهاتف (اختياري للإرسال)</label>
+                    <div class="phone-input">
+                        <select id="countryCode">
+                            <option value="212">🇲🇦 +212</option>
+                            <option value="213">🇩🇿 +213</option>
+                            <option value="216">🇹🇳 +216</option>
+                            <option value="966">🇸🇦 +966</option>
+                            <option value="971">🇦🇪 +971</option>
+                        </select>
+                        <input type="tel" id="phoneNumber" placeholder="6XX-XXXXXX">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>💰 سعر الطلبية</label>
+                    <div class="price-input">
+                        <input type="number" id="basePrice" placeholder="0" min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculator -->
+            <div class="calculator-card">
+                <div class="calc-row">
+                    <div class="calc-label">
+                        <div class="calc-icon">📦</div>
+                        <span>الطلبية</span>
+                    </div>
+                    <div class="calc-value" id="displayBase">0.00 DH</div>
+                </div>
+                
+                <div class="calc-row">
+                    <div class="calc-label">
+                        <div class="calc-icon">🚚</div>
+                        <span>التوصيل</span>
+                    </div>
+                    <div class="calc-value">15.00 DH</div>
+                </div>
+
+                <div class="calc-row">
+                    <div class="calc-label">
+                        <div class="calc-icon">🏦</div>
+                        <span>اقتطاع البنك</span>
+                    </div>
+                    <div class="calc-value">10.00 DH</div>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="total-section">
+                <div class="total-label">المجموع الكلي</div>
+                <div class="total-amount">
+                    <span id="totalAmount">0.00</span> DH
+                </div>
+            </div>
+
+            <!-- Receipt Preview -->
+            <div class="receipt-container">
+                <h3 style="margin-bottom: 15px; color: #667eea;">👁️ معاينة الفاتورة</h3>
+                
+                <div id="receipt">
+                    <div class="receipt-header">
+                        <div class="receipt-title">🧾 فاتورة شراء</div>
+                        <div class="receipt-shop">متجرنا الإلكتروني</div>
+                        <div class="receipt-date" id="receiptDate"></div>
+                    </div>
+                    
+                    <div class="receipt-body">
+                        <div class="receipt-line">
+                            <span>الزبون:</span>
+                            <span id="receiptName">-</span>
+                        </div>
+                        <div class="receipt-line">
+                            <span>العنوان:</span>
+                            <span id="receiptAddress">-</span>
+                        </div>
+                        <div style="border-top: 1px dashed #ccc; margin: 10px 0;"></div>
+                        <div class="receipt-line">
+                            <span>المبلغ الأساسي:</span>
+                            <span id="receiptBase">0.00 DH</span>
+                        </div>
+                        <div class="receipt-line">
+                            <span>رسوم التوصيل:</span>
+                            <span>15.00 DH</span>
+                        </div>
+                        <div class="receipt-line">
+                            <span>رسوم البنك:</span>
+                            <span>10.00 DH</span>
+                        </div>
+                        <div class="receipt-line total">
+                            <span>المجموع النهائي:</span>
+                            <span id="receiptTotal">0.00 DH</span>
+                        </div>
+                    </div>
+                    
+                    <div class="receipt-footer">
+                        شكراً لتعاملكم معنا ✨<br>
+                        للاستفسار: 06XX-XXXXXX
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions">
+                <button class="btn btn-whatsapp" onclick="sendToWhatsApp()">
+                    📱 إرسال عبر واتساب
+                </button>
+                <button class="btn btn-primary" onclick="saveImage()">
+                    💾 حفظ كصورة
+                </button>
+                <button class="btn btn-secondary" onclick="resetForm()">
+                    🗑️ فاتورة جديدة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>جاري إنشاء الفاتورة...</p>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-icon">✓</div>
+            <h3 id="modalTitle">تم!</h3>
+            <p id="modalText">تم حفظ الفاتورة</p>
+            <button class="btn btn-primary" onclick="closeModal()" style="margin-top: 15px;">
+                حسناً
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const DELIVERY_FEE = 15;
+        const BANK_FEE = 10;
+
+        // Elements
+        const inputs = {
+            name: document.getElementById('customerName'),
+            address: document.getElementById('customerAddress'),
+            price: document.getElementById('basePrice'),
+            countryCode: document.getElementById('countryCode'),
+            phone: document.getElementById('phoneNumber')
+        };
+
+        const displays = {
+            base: document.getElementById('displayBase'),
+            total: document.getElementById('totalAmount'),
+            receiptName: document.getElementById('receiptName'),
+            receiptAddress: document.getElementById('receiptAddress'),
+            receiptBase: document.getElementById('receiptBase'),
+            receiptTotal: document.getElementById('receiptTotal'),
+            receiptDate: document.getElementById('receiptDate')
+        };
+
+        // Set date
+        const now = new Date();
+        displays.receiptDate.textContent = now.toLocaleDateString('ar-MA') + ' ' + now.toLocaleTimeString('ar-MA');
+
+        // Calculate
+        function calculate() {
+            const base = parseFloat(inputs.price.value) || 0;
+            const total = base + DELIVERY_FEE + BANK_FEE;
+
+            displays.base.textContent = base.toFixed(2) + ' DH';
+            displays.total.textContent = total.toFixed(2);
+            displays.receiptBase.textContent = base.toFixed(2) + ' DH';
+            displays.receiptTotal.textContent = total.toFixed(2) + ' DH';
+        }
+
+        // Update receipt info
+        function updateInfo() {
+            displays.receiptName.textContent = inputs.name.value || '___________';
+            displays.receiptAddress.textContent = inputs.address.value || '___________';
+        }
+
+        // Event listeners
+        inputs.price.addEventListener('input', calculate);
+        inputs.name.addEventListener('input', updateInfo);
+        inputs.address.addEventListener('input', updateInfo);
+
+        // Generate receipt image
+        async function generateReceiptImage() {
+            const receipt = document.getElementById('receipt');
+            
+            // Temporarily enhance for screenshot
+            receipt.style.transform = 'scale(1.5)';
+            receipt.style.transformOrigin = 'top left';
+            
+            const canvas = await html2canvas(receipt, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                logging: false
+            });
+            
+            // Reset
+            receipt.style.transform = '';
+            
+            return canvas.toDataURL('image/png');
+        }
+
+        // Send to WhatsApp
+        async function sendToWhatsApp() {
+            if (!inputs.price.value) {
+                showModal('تنبيه', 'الرجاء إدخال سعر الطلبية أولاً');
+                return;
+            }
+
+            const phone = inputs.phone.value.replace(/\s/g, '');
+            if (!phone) {
+                showModal('تنبيه', 'الرجاء إدخال رقم هاتف الزبون');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'flex';
+
+            try {
+                // Generate image
+                const imageData = await generateReceiptImage();
+                
+                // Create message text
+                const base = parseFloat(inputs.price.value) || 0;
+                const total = base + DELIVERY_FEE + BANK_FEE;
+                
+                const message = `🧾 *فاتورة جديدة*\n\n` +
+                              `👤 *الزبون:* ${inputs.name.value || 'عميل'}\n` +
+                              `📍 *العنوان:* ${inputs.address.value || 'غير محدد'}\n\n` +
+                              `📦 المنتج: ${base.toFixed(2)} DH\n` +
+                              `🚚 التوصيل: 15.00 DH\n` +
+                              `🏦 البنك: 10.00 DH\n` +
+                              `━━━━━━━━━━━━\n` +
+                              `💰 *المجموع: ${total.toFixed(2)} DH*\n\n` +
+                              `شكراً لتعاملكم معنا ✨`;
+
+                // Save image temporarily (user will attach manually)
+                const link = document.createElement('a');
+                link.download = `فاتورة_${inputs.name.value || 'زبون'}_${Date.now()}.png`;
+                link.href = imageData;
+                link.click();
+
+                // Open WhatsApp
+                const fullNumber = inputs.countryCode.value + phone;
+                const whatsappUrl = `https://wa.me/${fullNumber}?text=${encodeURIComponent(message)}`;
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                // Show instructions
+                showModal('تم إنشاء الفاتورة!', 
+                         '✅ تم تحميل صورة الفاتورة\n' +
+                         '✅ سيفتح واتساب الآن\n' +
+                         '👉 *أرفق الصورة المحملة* في المحادثة');
+                
+                // Open WhatsApp after short delay
+                setTimeout(() => {
+                    window.open(whatsappUrl, '_blank');
+                }, 1000);
+
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                showModal('خطأ', 'حدث خطأ أثناء إنشاء الفاتورة');
+            }
+        }
+
+        // Save image only
+        async function saveImage() {
+            if (!inputs.price.value) {
+                showModal('تنبيه', 'الرجاء إدخال سعر الطلبية أولاً');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'flex';
+            
+            try {
+                const imageData = await generateReceiptImage();
+                const link = document.createElement('a');
+                link.download = `فاتورة_${inputs.name.value || 'زبون'}_${Date.now()}.png`;
+                link.href = imageData;
+                link.click();
+                
+                document.getElementById('loading').style.display = 'none';
+                showModal('تم!', 'تم حفظ الفاتورة في معرض الصور');
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                showModal('خطأ', 'حدث خطأ أثناء الحفظ');
+            }
+        }
+
+        // Reset
+        function resetForm() {
+            inputs.name.value = '';
+            inputs.address.value = '';
+            inputs.price.value = '';
+            inputs.phone.value = '';
+            calculate();
+            updateInfo();
+            inputs.name.focus();
+        }
+
+        // Modal functions
+        function showModal(title, text) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Initialize
+        calculate();
+    </script>
+
+</body>
+</html>
